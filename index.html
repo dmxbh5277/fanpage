@@ -88,6 +88,7 @@ th{font-weight:500;color:var(--muted);font-size:var(--fs-small)}
 .t-kem{background:var(--tone-kem)}.t-xanh{background:var(--tone-xanh)}.t-vang{background:var(--tone-vang)}
 .t-do{background:var(--tone-do);color:var(--pill-negative-ink)}
 .t-trang{background:var(--blue-pale)}
+.t-cam{background:#A7AAE1;color:var(--ink)}
 .bar{display:flex;gap:2px;height:7px}
 .bar i{display:block;border-radius:2px;background:rgba(13,20,32,.12)}
 .bar i.on{background:var(--blue)}
@@ -362,7 +363,7 @@ dialog h2{margin-bottom:14px;font-size:18px;line-height:24px;font-weight:700}
 .lane b{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:13px;white-space:nowrap}
 .lane.off{background:var(--tone-do);color:var(--pill-negative-ink)}
 .lane.empty{color:var(--muted)}.lane.empty b{font-weight:400}
-.b-trang{background:#b9d6f6}.b-kem{background:#ffd98f}.b-xanh{background:#b4e6c8}.b-vang{background:#ffe97a}.b-do{background:#ffc9c4}
+.b-cam{background:#A7AAE1}.b-trang{background:#b9d6f6}.b-kem{background:#ffd98f}.b-xanh{background:#b4e6c8}.b-vang{background:#ffe97a}.b-do{background:#ffc9c4}
 .axis{position:relative;height:16px}.axis span{position:absolute;transform:translateX(-50%)}.axis span:first-child{transform:none}
 .mc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mc-tiles div{padding:12px 14px;border-radius:8px;background:var(--raised)}
@@ -523,12 +524,13 @@ const FB_CONFIG={apiKey:"AIzaSyBhNVGV-AXhMWnBY_WdYTtjpOljuTeWl4Y",authDomain:"cv
 const FB_SDK="https://www.gstatic.com/firebasejs/11.10.0/";
 const QUAN_LY=["dienmayxanhbh.5277@gmail.com"];
 const DAYS = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7","CN"];
-const COLORS = {trang:"Xanh dương",kem:"Cam nhạt",xanh:"Xanh lá",vang:"Vàng",do:"Đỏ"};
+const COLORS = {cam:"Tím xanh A7AAE1",trang:"Xanh dương",kem:"Cam nhạt",xanh:"Xanh lá",vang:"Vàng",do:"Đỏ"};
 const BUOI_CU=[{id:"S",ten:"Sáng",tu:"",den:""},{id:"C",ten:"Chiều",tu:"",den:""}];
 const buoiCua=(p,d)=>(p.buoi&&p.buoi[d])||BUOI_CU;
 const gioBuoi=b=>b.tu&&b.den?b.tu.replace(/^0/,"")+" – "+b.den.replace(/^0/,""):"";
 const STORE_KEY = "lich_sieu_thi_v3";
 const ST_KEY = "lich_sieu_thi_chon";
+const RS_ST_KEY = "lich_sieu_thi_rs_chon";
 const $ = id => document.getElementById(id);
 
 const state = {nhap:{},nhapSt:null,dangLuu:false,mobile:window.matchMedia("(max-width:640px)").matches,view:"nhom",day:null,me:"",multi:false,sel:new Set(),st:"",stores:[],units:[],tab:"ca",year:0,month:0,week:null,rsDay:null,employees:[],codes:[],cells:{},locks:{},
@@ -545,7 +547,7 @@ function dayName(x){return DAYS[(parse(x).getDay()+6)%7]}
 function money(n){return Math.round(n).toLocaleString("vi-VN")+" đ"}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function btn(cls,text,fn){const b=el("button",cls,text);b.onclick=fn;return b}
-function codeTone(ma){const c=state.codes.find(x=>x.ma===ma);return c?c.mau:"trang"}
+function codeTone(ma){const c=state.codes.find(x=>x.ma===ma);return c?c.mau:"cam"}
 function caOf(ma,units){
   const u=units||state.units,m=/^\d+/.exec(ma||"");
   if(!m)return [];
@@ -699,6 +701,14 @@ function monthNav(){
   return m;
 }
 function storeLabel(s){return s.ten?s.ma+" · "+s.ten:s.ma}
+function rsStoreSelect(){
+  const c=el("select","store-sel");c.setAttribute("aria-label","Chọn siêu thị Roadshow");
+  const a=el("option","","Tất cả siêu thị");a.value="all";c.append(a);
+  state.stores.forEach(s=>{const o=el("option","",storeLabel(s));o.value=s.ma;c.append(o)});
+  c.value=rsSt();c.onchange=()=>{state.rsSt=c.value;try{localStorage.setItem(RS_ST_KEY,c.value)}catch(e){}state.rsPlan=null;state.rsDay=null;render()};return c;
+}
+function rsSt(){const v=state.rsSt||"all";return v==="all"||state.stores.some(s=>s.ma===v)?v:"all"}
+function rsOk(st){const v=rsSt();return v==="all"||v===st}
 function storeSelect(){
   const c=el("select","store-sel");c.setAttribute("aria-label","Chọn siêu thị");
   state.stores.forEach(s=>{const o=el("option","",storeLabel(s));o.value=s.ma;c.append(o)});
@@ -707,7 +717,7 @@ function storeSelect(){
 function titleRow(title,finding){
   const f=document.createDocumentFragment(),r=el("div","title-row"),t=el("div","title-text");
   t.append(el("h1","",title),el("p","finding",finding));
-  r.append(t);if(state.stores.length&&state.tab!=="rs")r.append(storeSelect());r.append(monthNav());f.append(r);
+  r.append(t);if(state.stores.length)r.append(state.tab==="rs"?rsStoreSelect():storeSelect());r.append(monthNav());f.append(r);
   if(state.pw&&state.tab==="ca"){
     const b=el("div","tools");
     b.append(btn("btn","Khai báo siêu thị",openStore));
@@ -902,9 +912,10 @@ function storeName(ma){const s=state.stores.find(x=>x.ma===ma);return s?storeLab
 function sortedPlans(){return [...state.rsPlans].sort((a,b)=>(a.dates[0]||"").localeCompare(b.dates[0]||""))}
 function planDays(p){return p.dates.length===1?dm(parse(p.dates[0])):dm(parse(p.dates[0]))+" – "+dm(parse(p.dates[p.dates.length-1]))}
 function ckKey(p,date,st,n,b){return [p.id,date,st,n,b].join("|")}
-function planPeople(p){
+function planPeople(p,all){
   const out=[];
   p.stores.forEach(st=>{
+    if(!all&&!rsOk(st))return;
     const names=[...(state.rsEmp[st]||[])];
     Object.keys(state.rsChecks).forEach(k=>{const a=k.split("|");if(a[0]===p.id&&a[2]===st&&!names.includes(a[3]))names.push(a[3])});
     names.forEach(n=>out.push({st,n}));
@@ -912,16 +923,17 @@ function planPeople(p){
   return out;
 }
 function planRows(p){
-  const rows=planPeople(p).map(({st,n})=>{
+  const rows=planPeople(p,true).map(({st,n})=>{
     let t=0;p.dates.forEach(x=>buoiCua(p,x).forEach(b=>{if(state.rsChecks[ckKey(p,x,st,n,b.id)])t++}));
     return {st,n,t,money:0};
   });
   const tt=rows.reduce((a,r)=>a+r.t,0),per=tt?p.cost/tt:0;
   rows.forEach(r=>r.money=r.t*per);
-  return {rows,per,cost:p.cost};
+  const vis=rows.filter(r=>rsOk(r.st));
+  return {rows:vis,per,cost:rsSt()==="all"?p.cost:vis.reduce((a,r)=>a+r.money,0)};
 }
 function renderRs(){
-  const v=$("view"),plans=sortedPlans(),lan=Object.keys(state.rsChecks).length;
+  const v=$("view"),plans=sortedPlans().filter(p=>p.stores.some(rsOk)),lan=Object.keys(state.rsChecks).length;
   v.append(titleRow("Roadshow tháng "+(state.month+1),!state.loaded?"Đang tải":!state.stores.length?"Chưa khai báo siêu thị":plans.length?plans.length+" lịch chạy, "+lan+" lượt đã tick":"Tháng này chưa có lịch chạy"));
   if(!state.loaded){stateBlock(v);return}
   if(!state.stores.length){noStore(v);return}
@@ -933,13 +945,13 @@ function renderRs(){
   }
   const ids=plans.map(p=>p.id);
   if(state.rsPlan!=="all"&&!ids.includes(state.rsPlan)){
-    state.rsPlan=(plans.find(p=>p.stores.includes(state.st))||plans[0]).id;
+    state.rsPlan=plans[0].id;
   }
   const chips=el("div","plans");
   plans.forEach((p,i)=>{
     const b=btn("dayb","",()=>{state.rsPlan=p.id;state.rsDay=null;render()});
     b.setAttribute("aria-pressed",p.id===state.rsPlan);
-    b.append(el("b","","Lịch "+(i+1)+": "+planDays(p)),el("span","",p.stores.join(", ")+" · "+p.dates.length+" ngày"));
+    b.append(el("b","","Lịch "+(i+1)+": "+planDays(p)),el("span","",p.stores.filter(rsOk).join(", ")+" · "+p.dates.length+" ngày"));
     chips.append(b);
   });
   if(plans.length>1){
@@ -952,7 +964,7 @@ function renderRs(){
   const idx=ids.indexOf(state.rsPlan),p=plans[idx];
   if(state.pw&&!state.rsDraft)v.append(renderPlanAdmin(p));
   const cols=el("div","columns");
-  cols.append(renderChecklist(p,idx),renderSum("Tổng kết lịch "+(idx+1),planRows(p),p.stores.length>1));
+  cols.append(renderChecklist(p,idx),renderSum("Tổng kết lịch "+(idx+1),planRows(p),p.stores.filter(rsOk).length>1));
   const hd=cols.querySelector(".panel-head");hd.append(nutChup("shot",()=>chupVung(cols,"Roadshow lịch "+(idx+1)+": "+planDays(p),"roadshow-"+planDays(p).replace(/\W+/g,"-"),x=>{
     x.querySelectorAll("input[type=checkbox]").forEach(i=>{
       const o=i.ownerDocument.createElement("span");o.textContent=i.checked?"✓":"";
@@ -982,7 +994,7 @@ function renderChecklist(p,idx){
   ds.forEach(b=>{const c=el("th","mid",b.ten);if(gioBuoi(b))c.append(el("small","",gioBuoi(b)));r.append(c)});th.append(r);t.append(th);
   const tb=el("tbody");let last=null;
   people.forEach(({st,n})=>{
-    if(p.stores.length>1&&st!==last){
+    if(p.stores.filter(rsOk).length>1&&st!==last){
       const g=el("tr","group"),c=el("td","",storeName(st));c.colSpan=ds.length+1;g.append(c);tb.append(g);last=st;
     }
     const tr=el("tr");tr.append(el("td","name",n));
@@ -1027,7 +1039,7 @@ function renderSumAll(plans){
       x.t+=r.t;x.money+=r.money;
     });
   });
-  return renderSum("Tổng kết tháng "+(state.month+1),{rows:Object.values(map),per:0,cost},state.stores.length>1);
+  return renderSum("Tổng kết tháng "+(state.month+1),{rows:Object.values(map),per:0,cost},state.stores.filter(s=>rsOk(s.ma)).length>1);
 }
 function renderPlanAdmin(p){
   const box=el("section","panel"),h=el("div","panel-head");
@@ -1674,7 +1686,7 @@ function addCodeRow(ma,mau){
   const r=el("div","code-row"),inp=el("input");inp.value=ma||"";inp.placeholder="VD: 123_TN";inp.setAttribute("aria-label","Mã ca");inp.oninput=refreshHours;
   const sel=el("select");sel.setAttribute("aria-label","Màu");
   Object.keys(COLORS).forEach(k=>{const o=el("option","",COLORS[k]);o.value=k;sel.append(o)});
-  sel.value=mau||"trang";
+  sel.value=mau||"cam";
   const del=btn("del","×",()=>r.remove());del.setAttribute("aria-label","Xóa mã");
   r.append(inp,sel,el("span","h"),del);$("cfgCodes").append(r);refreshHours();
 }
@@ -1823,7 +1835,7 @@ $("saveCode").onclick=saveCode;
   Object.assign(state,layView());
   window.matchMedia("(max-width:640px)").addEventListener("change",e=>{state.mobile=e.matches;render()});
   const now=new Date(),t=now.getDay()===0?addDays(mondayOf(now),7):mondayOf(now);
-  try{state.st=localStorage.getItem(ST_KEY)||""}catch(e){}
+  try{state.st=localStorage.getItem(ST_KEY)||"";state.rsSt=localStorage.getItem(RS_ST_KEY)||"all"}catch(e){}
   state.year=t.getFullYear();state.month=t.getMonth();state.week=ymd(t);
   render();
   fbMo().catch(e=>{console.error(e);state.failed=true;render()});
