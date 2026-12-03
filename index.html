@@ -397,6 +397,18 @@ dialog h2{margin-bottom:14px;font-size:18px;line-height:24px;font-weight:700}
 }
 @media (max-width:380px){.ma-row{grid-template-columns:84px repeat(7,minmax(0,1fr)) 28px;padding:0 4px 0 8px}.tab{font-size:11px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* TT KHÁCH HÀNG */
+.kh-form{max-width:640px}
+.kh-body{display:grid;gap:14px;padding:4px 16px 16px}
+.kh-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kh-form .field textarea{height:96px}
+.kh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kh-chip{height:30px;padding:0 10px;border:1px solid var(--control);border-radius:999px;background:var(--surface);font-size:var(--fs-small)}
+.kh-chip:hover{background:var(--raised)}
+.kh-act{display:flex;gap:8px;margin-top:2px}
+.kh-act .btn.primary{flex:1}
+@media (max-width:640px){.kh-row{grid-template-columns:1fr}.kh-act .btn{height:44px}#tabTk{white-space:normal;text-align:center;line-height:13px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -409,7 +421,7 @@ dialog h2{margin-bottom:14px;font-size:18px;line-height:24px;font-weight:700}
     <button class="tab" id="tabCa"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Phân ca</button>
     <button class="tab" id="tabRs"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Roadshow</button>
     <button class="tab" id="tabDb"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Đăng bài</button>
-    <button class="tab" id="tabTk" hidden><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Thống kê</button>
+    <button class="tab" id="tabTk"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>TT Khách hàng</button>
     <button class="tab" id="tabQuy"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg>Quỹ</button>
     <button class="tab" id="tabBang"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 5v14"/></svg>Nhập liệu</button>
   </nav>
@@ -419,7 +431,7 @@ dialog h2{margin-bottom:14px;font-size:18px;line-height:24px;font-weight:700}
 <div id="dbWrap" hidden></div>
 <section id="hdView" class="canvas hd-wrap" hidden><h1>Hướng dẫn sử dụng</h1>
 <details class="hd" open><summary>Bắt đầu nhanh<small>Mọi người</small></summary><div class="hd-body"><p>Web gồm các mục ở thanh menu. Nhân viên dùng không cần đăng nhập, chỉ cần mở link.</p>
-<ul><li><b>Phân ca:</b> sắp ca theo tuần, xem giờ công.</li><li><b>Roadshow:</b> tick buổi đã chạy.</li><li><b>Đăng bài:</b> soạn và đăng bài lên fanpage.</li><li><b>Quỹ:</b> xem và ghi khoản thu chi.</li><li><b>Nhập liệu:</b> ghi các việc phát sinh.</li></ul>
+<ul><li><b>Phân ca:</b> sắp ca theo tuần, xem giờ công.</li><li><b>Roadshow:</b> tick buổi đã chạy.</li><li><b>Đăng bài:</b> soạn và đăng bài lên fanpage.</li><li><b>Quỹ:</b> xem và ghi khoản thu chi.</li><li><b>TT Khách hàng:</b> nhập thông tin khách chưa mua, lưu vào Google Sheet.</li><li><b>Nhập liệu:</b> ghi các việc phát sinh.</li></ul>
 <p>Chọn đúng siêu thị ở ô phía trên trước khi thao tác. Web sẽ nhớ lựa chọn trên máy của bạn.</p></div></details>
 <details class="hd"><summary>Phân ca<small>Nhân viên</small></summary><div class="hd-body"><ol><li>Chọn đúng tuần cần sắp.</li><li>Bấm vào ô của mình, chọn ca.</li><li>Sắp xong toàn bộ, bấm <b>Lưu</b> ở thanh đen.</li></ol>
 <p><b>Phải bấm Lưu</b> thì người khác mới thấy ca của bạn. Chưa lưu thì ca chỉ nằm trên máy đang dùng. Bấm <b>Hủy</b> để bỏ các thay đổi chưa lưu.</p>
@@ -441,7 +453,7 @@ dialog h2{margin-bottom:14px;font-size:18px;line-height:24px;font-weight:700}
 <details class="hd"><summary>Chụp ảnh gửi nhóm<small>Mọi người</small></summary><div class="hd-body"><ol><li>Bấm <b>Chụp ảnh</b> ở vùng cần gửi.</li><li>Xem ảnh, rồi chọn <b>Chép ảnh</b>, <b>Gửi</b> hoặc <b>Tải ảnh</b>.</li><li>Trên máy tính, chép xong dán vào Zalo bằng <b>Ctrl + V</b>.</li></ol>
 <p>Để ảnh nét, hãy gửi ảnh chất lượng gốc nếu Zalo có tùy chọn này.</p></div></details>
 <details class="hd"><summary>Quản lý<small>Quản lý</small></summary><div class="hd-body"><p>Bấm <b>Quản lý</b>, đăng nhập bằng Gmail đã được cấp quyền. Bấm <b>Thoát</b> khi xong.</p>
-<ul><li><b>Khai báo siêu thị:</b> mã đã lưu thì không đổi được, chỉ đổi được tên.</li><li><b>Khai báo nhân viên:</b> mỗi dòng một người, riêng từng siêu thị. Danh sách này chỉ dùng cho Phân ca và Roadshow. Nhân viên đăng bài khai báo riêng trong mục <b>Khai báo</b> của Đăng bài.</li><li><b>Khai báo ca:</b> nhập giờ công từng ca, rồi mã ca và màu. Giờ của mã ca tự cộng.</li><li><b>Khóa tuần:</b> khi nhân viên sắp xong. Quản lý vẫn sửa được.</li><li><b>Roadshow:</b> bấm <b>Tạo lịch chạy</b>, bấm <b>Khai báo buổi</b> để nhập tên buổi và giờ một lần. Khi tạo lịch, chọn ngày, siêu thị và bấm chọn buổi cho từng ngày, giờ tự gán theo khai báo. Ngày có giờ khác thì dùng <b>Thêm buổi phát sinh</b>. Sau đó nhập chi phí, khóa lịch khi chốt.</li><li><b>Thống kê:</b> xem số ca từng người và chênh lệch ngày cuối tuần.</li><li><b>Khai báo cột:</b> ở tab Nhập liệu, đổi cột của bảng.</li></ul>
+<ul><li><b>Khai báo siêu thị:</b> mã đã lưu thì không đổi được, chỉ đổi được tên.</li><li><b>Khai báo nhân viên:</b> mỗi dòng một người, riêng từng siêu thị. Danh sách này chỉ dùng cho Phân ca và Roadshow. Nhân viên đăng bài khai báo riêng trong mục <b>Khai báo</b> của Đăng bài.</li><li><b>Khai báo ca:</b> nhập giờ công từng ca, rồi mã ca và màu. Giờ của mã ca tự cộng.</li><li><b>Khóa tuần:</b> khi nhân viên sắp xong. Quản lý vẫn sửa được.</li><li><b>Roadshow:</b> bấm <b>Tạo lịch chạy</b>, bấm <b>Khai báo buổi</b> để nhập tên buổi và giờ một lần. Khi tạo lịch, chọn ngày, siêu thị và bấm chọn buổi cho từng ngày, giờ tự gán theo khai báo. Ngày có giờ khác thì dùng <b>Thêm buổi phát sinh</b>. Sau đó nhập chi phí, khóa lịch khi chốt.</li><li><b>Khai báo cột:</b> ở tab Nhập liệu, đổi cột của bảng.</li></ul>
 <p>Dữ liệu sao lưu về Google Sheet mỗi ngày, trong các tab bắt đầu bằng FB_.</p></div></details>
 <details class="hd"><summary>Khi gặp sự cố<small>Mọi người</small></summary><div class="hd-body"><ul><li><b>Không thấy dữ liệu mới:</b> tải lại trang, trên máy tính bấm Ctrl + F5.</li><li><b>Mạng yếu, chưa lưu được:</b> ca vẫn còn trên máy, chờ có mạng rồi bấm <b>Lưu</b> lại.</li><li><b>Báo không có quyền:</b> tuần hoặc lịch đã khóa, hãy báo quản lý.</li><li><b>Hai người sửa cùng một ô:</b> người lưu sau sẽ ghi đè, nên kiểm tra lại lịch sau khi lưu.</li></ul></div></details>
 </section>
@@ -523,6 +535,9 @@ dialog h2{margin-bottom:14px;font-size:18px;line-height:24px;font-weight:700}
 const FB_CONFIG={apiKey:"AIzaSyBhNVGV-AXhMWnBY_WdYTtjpOljuTeWl4Y",authDomain:"cvst-7aa9d.firebaseapp.com",projectId:"cvst-7aa9d",storageBucket:"cvst-7aa9d.firebasestorage.app",messagingSenderId:"795231953740",appId:"1:795231953740:web:ef3c43a7ac4ec3cef725e9"};
 const FB_SDK="https://www.gstatic.com/firebasejs/11.10.0/";
 const QUAN_LY=["dienmayxanhbh.5277@gmail.com"];
+/* ▼▼▼ DÁN LINK GOOGLE SHEET (Apps Script /exec) VÀO GIỮA HAI DẤU NGOẶC KÉP DƯỚI ĐÂY ▼▼▼ */
+const KH_URL="https://script.google.com/macros/s/AKfycbw1Rhur_2EgTM4EKmWWfkSRSRXMya3z2KNR8BVaYR1jJ9BRzc0uh9h104xd2jc6t_WTWQ/exec";
+/* ▲▲▲ Ví dụ: const KH_URL="https://script.google.com/macros/s/AKfy.../exec"; ▲▲▲ */
 const DAYS = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7","CN"];
 const COLORS = {cam:"Tím xanh A7AAE1",trang:"Xanh dương",kem:"Cam nhạt",xanh:"Xanh lá",vang:"Vàng",do:"Đỏ"};
 const BUOI_CU=[{id:"S",ten:"Sáng",tu:"",den:""},{id:"C",ten:"Chiều",tu:"",den:""}];
@@ -731,11 +746,11 @@ function noStore(v){
   e.append(el("br"),btn("btn primary","Khai báo siêu thị",()=>needMgr(openStore)));p.append(e);v.append(p);
 }
 function render(){
+  const fe=document.activeElement;if(state.tab==="tk"&&fe&&/^(INPUT|TEXTAREA)$/.test(fe.tagName)&&fe.closest(".kh-form"))return;
   const lefts=[...document.querySelectorAll(".table-scroll,.days,.weeks")].map(x=>x.scrollLeft);
   [["tabCa","ca"],["tabRs","rs"],["tabDb","db"],["tabTk","tk"],["tabQuy","quy"],["tabBang","bang"]].forEach(([id,t])=>{
     if(state.tab===t)$(id).setAttribute("aria-current","page");else $(id).removeAttribute("aria-current");
   });
-  $("tabTk").hidden=!state.pw;
   $("mgr").textContent=state.pw?"Thoát":"Quản lý";
   $("view").hidden=state.tab==="db"||state.tab==="hd";$("dbWrap").hidden=state.tab!=="db";$("hdView").hidden=state.tab!=="hd";
   if(state.tab==="hd"){$("tabHd").setAttribute("aria-current","page");return}
@@ -877,36 +892,71 @@ function statTable(heads,rows,foot,sticky){
   const tf=el("tfoot"),fr=el("tr");foot.forEach(v=>fr.append(el("td","",v)));tf.append(fr);g.append(tf);
   sc.append(g);return sc;
 }
+const KH_LYDO=["Giá cao","Chờ khuyến mãi","Cần hỏi người nhà","So sánh nơi khác","Chưa có nhu cầu gấp","Hết hàng / không đúng màu"];
+const khDraft={ten:"",sdt:"",sp:"",nv:"",pg:"",ly:""};
+let khBusy=false;
+function khField(label,key,opt){
+  opt=opt||{};
+  const l=el("label","field",label);
+  if(opt.need){const m=el("span","","  *");m.style.color="var(--negative)";l.append(m)}
+  const i=el(opt.area?"textarea":"input");
+  i.dataset.k=key;i.value=khDraft[key];i.autocomplete="off";
+  if(!opt.area)i.type="text";
+  if(opt.mode)i.inputMode=opt.mode;
+  if(opt.max)i.maxLength=opt.max;
+  if(opt.ph)i.placeholder=opt.ph;
+  if(opt.list)i.setAttribute("list",opt.list);
+  i.oninput=()=>{khDraft[key]=i.value};
+  l.append(i);return l;
+}
+function khFocus(key){const e=document.querySelector('.kh-form [data-k="'+key+'"]');if(e)e.focus()}
+async function khGui(){
+  if(khBusy)return;
+  const d={};Object.keys(khDraft).forEach(k=>d[k]=khDraft[k].trim());
+  if(!KH_URL){toast("Chưa gắn link Google Sheet (KH_URL)");return}
+  if(!d.ten){toast("Chưa nhập tên khách hàng");khFocus("ten");return}
+  const sdt=d.sdt.replace(/[\s.\-]/g,"").replace(/^\+?84/,"0");
+  if(!/^0\d{9}$/.test(sdt)){toast("Số điện thoại chưa đúng (10 số)");khFocus("sdt");return}
+  if(!d.sp){toast("Chưa nhập sản phẩm tham khảo");khFocus("sp");return}
+  khBusy=true;
+  const b=document.getElementById("khSave");if(b){b.disabled=true;b.textContent="Đang lưu…"}
+  try{
+    const r=await fetch(KH_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({st:state.st?storeName(state.st):"",ten:d.ten,sdt:sdt,sp:d.sp,nv:d.nv,pg:d.pg,ly:d.ly})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.err||"Lỗi");
+    Object.keys(khDraft).forEach(k=>khDraft[k]="");
+    toast("Đã lưu vào Google Sheet");
+  }catch(e){console.error(e);toast("Chưa lưu được, kiểm tra mạng rồi thử lại")}
+  finally{khBusy=false;if(state.tab==="tk")render()}
+}
 function renderTk(){
   const v=$("view");
-  if(!state.pw){state.tab="ca";renderCa();return}
-  const rows=statRows();
-  let finding=!state.loaded?"Đang tải":!state.st?"Chưa khai báo siêu thị":"Chưa có dữ liệu ca trong tháng";
-  const worked=rows.some(r=>r.days);
-  if(state.loaded&&rows.length&&worked){
-    const hi=[...rows].sort((a,b)=>b.ct-a.ct)[0],lo=[...rows].sort((a,b)=>a.ct-b.ct)[0],gap=hi.ct-lo.ct;
-    finding=gap?"Cuối tuần chênh "+gap+" ngày: "+hi.n+" "+hi.ct+" ngày, "+lo.n+" "+lo.ct+" ngày":"Cuối tuần đang đều, mỗi người "+hi.ct+" ngày";
-  }
-  v.append(titleRow("Thống kê tháng "+(state.month+1),finding));
-  if(!state.loaded){stateBlock(v);return}
-  if(!state.st){noStore(v);return}
-  if(!rows.length){const p=el("section","panel"),e=el("p","empty","Danh sách nhân viên đang trống.");e.style.marginTop="16px";p.append(e);v.append(p);return}
-  const list=state.codes.map(c=>c.ma);
-  rows.forEach(r=>Object.keys(r.codes).forEach(c=>{if(!list.includes(c))list.push(c)}));
-  const sumOf=f=>rows.reduce((a,r)=>a+f(r),0);
-  const b1=el("section","panel tk-box"),h1=el("div","panel-head");h1.append(el("h2","","Số ca từng người"));b1.append(h1);
-  b1.append(statTable(["Nhân viên",...list,"Ngày làm","Giờ công"],
-    [...rows].sort((a,b)=>b.gio-a.gio||a.n.localeCompare(b.n,"vi")).map(r=>[r.n,...list.map(c=>r.codes[c]||0),r.days,fmtH(r.gio)]),
-    ["Tổng",...list.map(c=>sumOf(r=>r.codes[c]||0)),sumOf(r=>r.days),fmtH(sumOf(r=>r.gio))],true));
-  v.append(b1);
-  const days=monthDays(),n7=days.filter(d=>d.getDay()===6).length,nCn=days.filter(d=>d.getDay()===0).length;
-  const tb=sumOf(r=>r.ct)/rows.length,sign=x=>{const y=Math.round(x*10)/10;return y>0?"+"+fmtH(y):y<0?"−"+fmtH(-y):"0"};
-  const b2=el("section","panel tk-box"),h2=el("div","panel-head");h2.append(el("h2","","Cuối tuần: "+n7+" thứ 7, "+nCn+" Chủ Nhật"));b2.append(h2);
-  b2.append(statTable(["Nhân viên","Thứ 7","Chủ Nhật","Tổng ngày","Giờ công","So với TB"],
-    [...rows].sort((a,b)=>b.ct-a.ct||a.n.localeCompare(b.n,"vi")).map(r=>[r.n,r.t7,r.cn,r.ct,fmtH(r.gioCt),sign(r.ct-tb)]),
-    ["Tổng",sumOf(r=>r.t7),sumOf(r=>r.cn),sumOf(r=>r.ct),fmtH(sumOf(r=>r.gioCt)),""],false));
-  b2.append(el("p","note","Trung bình "+fmtH(tb)+" ngày/người. Chỉ tính ngày trong tháng; OFF và mã không có giờ công không tính là ngày làm."));
-  v.append(b2);
+  const t=el("div","title-row"),tx=el("div","title-text");
+  tx.append(el("h1","","TT Khách hàng"),el("p","finding",KH_URL?"Nhập thông tin khách chưa mua, dữ liệu lưu vào Google Sheet":"Chưa gắn link Google Sheet — xem hướng dẫn gắn KH_URL"));
+  t.append(tx);if(state.stores.length)t.append(storeSelect());
+  v.append(t);
+  const box=el("section","panel kh-form"),head=el("div","panel-head");
+  head.append(el("h2","","Thông tin khách hàng"));box.append(head);
+  const body=el("div","kh-body");
+  const dl=el("datalist");dl.id="khNv";
+  (state.employees||[]).forEach(n=>{const o=el("option");o.value=n;dl.append(o)});
+  const r1=el("div","kh-row");
+  r1.append(khField("Tên khách hàng","ten",{need:true,max:80}),khField("Số điện thoại","sdt",{need:true,mode:"tel",max:15}));
+  const r2=el("div","kh-row");
+  r2.append(khField("Nhân viên hỗ trợ","nv",{max:80,list:"khNv"}),khField("PG hỗ trợ","pg",{max:80}));
+  const ly=khField("Lý do chưa mua","ly",{area:true,max:500});
+  const chips=el("div","kh-chips");
+  KH_LYDO.forEach(x=>chips.append(btn("kh-chip",x,()=>{
+    const ta=ly.querySelector("textarea"),cur=ta.value.trim();
+    if(cur.split(/\s*,\s*/).includes(x))return;
+    ta.value=cur?cur+", "+x:x;khDraft.ly=ta.value;
+  })));
+  ly.append(chips);
+  const act=el("div","kh-act"),save=btn("btn primary","Lưu thông tin",khGui);save.id="khSave";
+  act.append(save,btn("btn","Xóa form",()=>{Object.keys(khDraft).forEach(k=>khDraft[k]="");render()}));
+  body.append(r1,khField("Sản phẩm tham khảo","sp",{need:true,max:200}),r2,ly,act,dl);
+  box.append(body);v.append(box);
 }
 function storeName(ma){const s=state.stores.find(x=>x.ma===ma);return s?storeLabel(s):ma}
 function sortedPlans(){return [...state.rsPlans].sort((a,b)=>(a.dates[0]||"").localeCompare(b.dates[0]||""))}
@@ -1812,7 +1862,7 @@ $("bangAddCol").onclick=()=>bangHangCot({});
 $("bangClose").onclick=()=>$("bangDlg").close();
 $("bangSaveCols").onclick=bangLuuCot;
 window.addEventListener("beforeunload",e=>{if(bangBan.ids.size){bangLuu();e.preventDefault()}});
-$("mgr").onclick=()=>{if(state.pw){A.signOut(auth);if(state.tab==="tk")state.tab="ca"}else needMgr(()=>{})};
+$("mgr").onclick=()=>{if(state.pw){A.signOut(auth)}else needMgr(()=>{})};
 $("closePick").onclick=()=>$("picker").close();
 $("caKhac").oninput=caKhacGio;
 $("caKhacForm").onsubmit=e=>{e.preventDefault();const v=$("caKhac").value.trim();if(!v){toast("Chưa nhập ca");return}choose(v)};
