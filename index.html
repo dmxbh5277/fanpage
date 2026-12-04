@@ -756,7 +756,7 @@ function render(){
   if(state.tab==="hd"){$("tabHd").setAttribute("aria-current","page");return}
   $("tabHd").removeAttribute("aria-current");
   if(state.tab==="db"){
-    if(!$("dbWrap").firstChild){const f=el("iframe");f.src="dangbai.html";f.title="Lịch đăng bài";$("dbWrap").append(f)}
+    if(!$("dbWrap").firstChild){const f=el("iframe");f.src="dangbai.html?t="+Date.now();f.title="Lịch đăng bài";$("dbWrap").append(f)}
     return;
   }
   $("view").textContent="";
