@@ -203,6 +203,20 @@ a{color:var(--chinh)}
 .gio-the .cd{font-size:13px;color:var(--mo);line-height:1.4;margin:-2px 0 8px;overflow-wrap:anywhere}
 @media(max-width:820px){.chip .chip-cd{-webkit-line-clamp:3;font-size:13px}}
 @media(max-width:560px){.gio-the .cd{margin:2px 0 0}}
+/* Nhiều ảnh cho mỗi bài */
+.anh-khoi{margin:0 0 12px}
+.anh-tde{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mo);font-weight:500;margin-bottom:6px}
+.anh-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-bottom:10px}
+.anh-o{position:relative;display:block;aspect-ratio:1;border:1px solid var(--vien);border-radius:var(--r2);overflow:hidden;background:var(--to);padding:0;margin:0}
+.anh-o img{display:block;width:100%;height:100%;object-fit:cover}
+.anh-loi{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:4px;font-size:12px;color:var(--mo);text-align:center}
+.anh-bo{position:absolute;top:4px;right:4px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:50%;background:rgba(20,32,46,.78);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.anh-bo:hover{background:rgba(196,36,42,.92)}
+.anh-dau{position:absolute;left:4px;bottom:4px;background:rgba(20,32,46,.78);color:#fff;font-size:11px;line-height:1.5;border-radius:4px;padding:0 6px}
+.anh-them{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px dashed var(--vien-dam);background:var(--the);color:var(--chinh);font-size:13px;font-weight:500;cursor:pointer}
+.anh-them b{font-size:24px;line-height:1;font-weight:500}
+.anh-them:hover{background:var(--chinh-nhat)}
+@media(max-width:820px){.anh-bo{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -243,6 +257,11 @@ const tenNV=id=>(db.nhanVien.find(n=>n.id===id)||{}).ten||'Chưa phân';
 const thoiGian=b=>new Date(b.ngay+'T'+(b.gio||'00:00')+':00');
 const sapXep=(a,b)=>(a.ngay+a.gio).localeCompare(b.ngay+b.gio);
 const linkAnToan=u=>/^https?:\/\//i.test(u||'')?u:'';
+/* Nhiều ảnh cho mỗi bài: lưu trong cột anhUrl, mỗi link một dòng (bài cũ chỉ có 1 link vẫn dùng bình thường) */
+const MAX_ANH=10,DANG_TAI='Đang tải ảnh, chờ xong rồi bấm lại';
+const dsAnh=s=>[...new Set(String(s||'').split(/\s+/).filter(Boolean))];
+const ONERR="this.replaceWith(Object.assign(document.createElement('span'),{className:'anh-loi',textContent:this.alt}))";
+function luoiXem(s){const d=dsAnh(s).filter(linkAnToan);if(!d.length)return'';return`<div class="anh-luoi">${d.map((u,i)=>`<a class="anh-o" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Xem ảnh ${i+1}/${d.length}"><img src="${esc(u)}" alt="Ảnh ${i+1}" loading="lazy" onerror="${ONERR}"></a>`).join('')}</div>`}
 function tt(b){if(b.trangThai==='Đã đăng')return'xong';if(b.trangThai==='Lỗi')return'loi';if(b.trangThai==='Đang đăng')return'dang';return thoiGian(b)<new Date()?'tre':(b.noiDung?'tao':'cho')}
 const gioDS=()=>{const g=(db.khungGio||[]).map(x=>x.ten).filter(Boolean).sort();return g.length?g:GIO_MAC_DINH};
 const gioNay=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
@@ -664,14 +683,15 @@ function moXem(b){
   <details class="phu"><summary>Nhờ Claude viết giúp</summary>
   <label>Thông tin thật về sản phẩm, giá, khuyến mãi<textarea id="mTT" style="min-height:64px"></textarea></label>
   <button class="nut rong" id="mLenh">Sao chép lệnh cho Claude</button></details>
-  <label>Chọn ảnh từ máy<input type="file" id="mFile" accept="image/*"></label>
-  <label>Link ảnh<input id="mAnh" value="${esc(b.anhUrl)}"></label>
+  <div class="anh-khoi"><div class="anh-tde"><span>Ảnh đăng kèm</span><span id="mAnhDem"></span></div><div class="anh-luoi" id="mAnhLuoi"></div>
+  <input type="file" id="mFile" accept="image/*" multiple hidden><textarea id="mAnh" hidden>${esc(dsAnh(b.anhUrl).join('\n'))}</textarea>
+  <details class="phu" style="margin:0"><summary>Dán link ảnh</summary><div class="hang" style="flex-wrap:nowrap;align-items:flex-start"><input id="mLinkAnh" type="url" placeholder="https://..." autocomplete="off" aria-label="Link ảnh" style="flex:1;min-width:0;padding:7px 10px;border:1px solid var(--vien-dam);border-radius:var(--r2);background:var(--the)"><button type="button" class="nut" id="mThemLink">Thêm</button></div></details></div>
   <label class="chon" style="margin-bottom:12px"><input type="checkbox" id="mTu" ${b.tuDong?'checked':''}>Page tự đăng</label>
   <div id="mGioKhung" ${b.tuDong?'':'hidden'} style="margin:-4px 0 12px"><label for="mGioDang" style="display:block;margin-bottom:6px;font-weight:500">Giờ tự đăng (chậm nhất ${esc(b.gio)})</label><input type="time" id="mGioDang" value="${esc(b.gioDang&&b.gioDang<=b.gio?b.gioDang:b.gio)}" max="${esc(b.gio)}" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--vien-dam);border-radius:var(--r2);background:var(--the);color:inherit;font:inherit"></div>
   <button class="nut rong" id="mTay" style="margin-bottom:12px">Tôi tự đăng trên Facebook</button>
   <div id="mTayKhoi" hidden><label>Link bài đã đăng<input id="mLink" type="url" placeholder="https://facebook.com/..."></label><label>Ghi chú<input id="mGC"></label><button class="nut chinh" id="mXong">Xác nhận đã đăng</button></div>`:`
   ${b.noiDung?`<div class="nd">${esc(b.noiDung)}</div><button class="nut" style="margin-bottom:10px" id="chepND">Sao chép nội dung</button>`:''}
-  ${linkAnToan(b.anhUrl)?`<p style="margin:0 0 8px"><a href="${esc(b.anhUrl)}" target="_blank" rel="noopener">Xem ảnh</a></p>`:''}
+  ${luoiXem(b.anhUrl)}
   ${link?`<p style="margin:0 0 8px"><a href="${esc(link)}" target="_blank" rel="noopener">Mở bài đã đăng</a></p>`:''}
   ${cuaToi&&b.trangThai==='Đã đăng'?nhomTrongBai(b):''}
   ${!cuaToi&&tt(b)!=='xong'?`<p style="color:var(--mo);font-size:13px">Muốn tạo bài, hãy chọn đúng tên người đăng.</p>`:''}`}
@@ -683,11 +703,40 @@ function moXem(b){
   const nvId=b.nvId,bd=()=>({id:b.id,nvId,noiDung:$('mND').value.trim(),anhUrl:$('mAnh').value.trim(),tuDong:$('mTu').checked,gioDang:$('mTu').checked?$('mGioDang').value:''});
   $('mTu').onchange=()=>{$('mGioKhung').hidden=!$('mTu').checked};
   $('mLenh').onclick=()=>{const c=[b.chuDe,$('mTT').value.trim()].filter(Boolean).join('\n');if(!c)return toast('Nhập thông tin trước');chep(lenhClaude(c),'Đã sao chép. Dán vào Claude rồi chép bài về đây')};
-  $('mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Đang tải ảnh...');try{const base64=await nenAnh(f);const r=await chayNV('staffUpload',{id:b.id,nvId,base64,ten:f.name});if(r&&r.url){$('mAnh').value=r.url;toast('Đã tải ảnh. Bấm Lưu bài để giữ lại')}}catch(err){toast('Không đọc được ảnh này')}};
-  $('mLuu').onclick=async()=>{const p=bd();if(!p.noiDung)return toast('Nhập nội dung bài');if(p.tuDong&&(!p.gioDang||p.gioDang>b.gio))return toast('Giờ tự đăng phải trước hoặc đúng '+b.gio);if(await chayNV('staffSave',p,p.tuDong?'Đã lưu, bài sẽ tự đăng lúc '+p.gioDang:'Đã lưu bài'))dong()};
-  $('mDang').onclick=async()=>{const p=bd();if(!p.noiDung)return toast('Nhập nội dung bài');if(!confirm('Đăng ngay lên fanpage?'))return;if(await chayNV('staffPost',p,'Đã gửi lệnh đăng')){const m=db.baiDang.find(x=>x.id===b.id);moNhom={};moXem(m)}};
+  let anh=dsAnh(b.anhUrl),dangTai=0;const luoi=$('mAnhLuoi');
+  const veAnh=()=>{
+    $('mAnh').value=anh.join('\n');
+    $('mAnhDem').textContent=anh.length?anh.length+'/'+MAX_ANH+' ảnh':'';
+    luoi.innerHTML=anh.map((u,i)=>`<div class="anh-o"><img src="${esc(u)}" alt="Ảnh ${i+1}" onerror="${ONERR}"><button type="button" class="anh-bo" data-bo="${i}" aria-label="Xóa ảnh ${i+1}">×</button>${i===0&&anh.length>1?'<span class="anh-dau">Ảnh đầu</span>':''}</div>`).join('')+(anh.length<MAX_ANH?'<button type="button" class="anh-o anh-them" data-them="1"><b>+</b><span>Thêm ảnh</span></button>':'');
+  };
+  luoi.onclick=e=>{const x=e.target.closest('[data-bo]');if(x){anh.splice(+x.dataset.bo,1);veAnh();return}if(e.target.closest('[data-them]'))$('mFile').click()};
+  const themLink=()=>{const u=$('mLinkAnh').value.trim();if(!u)return;if(!linkAnToan(u)||/\s/.test(u))return toast('Link ảnh phải bắt đầu bằng https://');if(anh.includes(u))return toast('Ảnh này đã có rồi');if(anh.length>=MAX_ANH)return toast('Mỗi bài tối đa '+MAX_ANH+' ảnh');anh.push(u);$('mLinkAnh').value='';veAnh()};
+  $('mThemLink').onclick=themLink;
+  $('mLinkAnh').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();themLink()}};
+  $('mFile').onchange=async e=>{
+    const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+    const con=MAX_ANH-anh.length;if(con<=0)return toast('Mỗi bài tối đa '+MAX_ANH+' ảnh');
+    const ds=fs.slice(0,con);let ok=0,hong=0;dangTai++;
+    try{
+      for(let i=0;i<ds.length;i++){
+        toast('Đang tải ảnh '+(i+1)+'/'+ds.length+'...');
+        let base64;try{base64=await nenAnh(ds[i])}catch(err){hong++;continue}
+        const r=await chayNV('staffUpload',{id:b.id,nvId,base64,ten:ds[i].name});
+        if(!luoi.isConnected)return;
+        if(!r)return;
+        if(r.url&&!anh.includes(r.url)){anh.push(r.url);ok++;veAnh()}else hong++;
+      }
+    }finally{dangTai--}
+    let tb=ok?'Đã tải '+ok+' ảnh. Bấm Lưu bài để giữ lại':'Không tải được ảnh nào';
+    if(hong)tb+=', '+hong+' ảnh lỗi';
+    if(fs.length>ds.length)tb+=', bỏ '+(fs.length-ds.length)+' ảnh vì quá '+MAX_ANH+' ảnh';
+    toast(tb);
+  };
+  veAnh();
+  $('mLuu').onclick=async()=>{if(dangTai)return toast(DANG_TAI);const p=bd();if(!p.noiDung)return toast('Nhập nội dung bài');if(p.tuDong&&(!p.gioDang||p.gioDang>b.gio))return toast('Giờ tự đăng phải trước hoặc đúng '+b.gio);if(await chayNV('staffSave',p,p.tuDong?'Đã lưu, bài sẽ tự đăng lúc '+p.gioDang:'Đã lưu bài'))dong()};
+  $('mDang').onclick=async()=>{if(dangTai)return toast(DANG_TAI);const p=bd();if(!p.noiDung)return toast('Nhập nội dung bài');if(!confirm('Đăng ngay lên fanpage?'))return;if(await chayNV('staffPost',p,'Đã gửi lệnh đăng')){const m=db.baiDang.find(x=>x.id===b.id);moNhom={};moXem(m)}};
   $('mTay').onclick=()=>{$('mTayKhoi').hidden=false;$('mLink').focus()};
-  $('mXong').onclick=async()=>{const lk=$('mLink').value.trim();if(lk&&!linkAnToan(lk))return toast('Link phải bắt đầu bằng https://');const p=bd();delete p.tuDong;delete p.gioDang;if(await chayNV('markDone',{...p,linkBai:lk,ghiChu:$('mGC').value.trim()},'Đã xác nhận'))moXem(db.baiDang.find(x=>x.id===b.id))};
+  $('mXong').onclick=async()=>{if(dangTai)return toast(DANG_TAI);const lk=$('mLink').value.trim();if(lk&&!linkAnToan(lk))return toast('Link phải bắt đầu bằng https://');const p=bd();delete p.tuDong;delete p.gioDang;if(await chayNV('markDone',{...p,linkBai:lk,ghiChu:$('mGC').value.trim()},'Đã xác nhận'))moXem(db.baiDang.find(x=>x.id===b.id))};
 }
 function moSua(b){
   const opt=db.nhanVien.map(n=>`<option value="${esc(n.id)}" ${n.id===b.nvId?'selected':''}>${esc(n.ten)}</option>`).join('');
