@@ -303,7 +303,7 @@ function demoApi(a,p){
   const d=demoTai(),q=x=>d.baiDang.find(b=>b.id===x),xong=()=>(demoLuu(d),JSON.parse(JSON.stringify(d)));
   if(a==='getData')return xong();
   if(['markDone','markGroup','staffSave','staffUpload','staffPost','ttDone'].includes(a)&&p.ma!=='5678')throw new Error('Sai mã nhân viên');
-  if(a==='ttDone'){const c=d.tiktok.find(x=>x.id===p.id);if(c.nvId!==p.nvId)throw new Error('Clip này không phân cho nhân viên đã chọn');Object.assign(c,{trangThai:'Đã đăng',linkBai:p.linkBai,ghiChu:p.ghiChu||'',dangLuc:gioNay(),capNhat:gioNay()});return xong()}
+  if(a==='ttDone'){const c=d.tiktok.find(x=>x.id===p.id);if(c.nvId!==p.nvId)throw new Error('Clip này không phân cho nhân viên đã chọn');Object.assign(c,{trangThai:'Đã đăng',ghiChu:p.ghiChu||'',dangLuc:gioNay(),capNhat:gioNay()});return xong()}
   if(a==='markDone'){const b=q(p.id);if(b.nvId!==p.nvId)throw new Error('Bài này không phân cho nhân viên đã chọn');if(p.noiDung!==undefined)b.noiDung=p.noiDung;if(p.anhUrl!==undefined)b.anhUrl=p.anhUrl;Object.assign(b,{trangThai:'Đã đăng',dangLuc:gioNay(),linkBai:p.linkBai||'',ghiChu:p.ghiChu||b.ghiChu,capNhat:gioNay()});return xong()}
   if(a==='staffSave'){const b=q(p.id);if(b.nvId!==p.nvId)throw new Error('Bài này không phân cho nhân viên đã chọn');b.noiDung=p.noiDung;b.anhUrl=p.anhUrl;b.tuDong=!!p.tuDong&&!!p.noiDung;b.gioDang=b.tuDong?(p.gioDang||''):'';if(b.trangThai==='Lỗi')Object.assign(b,{trangThai:'Chưa đăng',loi:''});return xong()}
   if(a==='staffPost'){const b=q(p.id);if(b.nvId!==p.nvId)throw new Error('Bài này không phân cho nhân viên đã chọn');Object.assign(b,{noiDung:p.noiDung,anhUrl:p.anhUrl,trangThai:'Đã đăng',dangLuc:gioNay(),ghiChu:'Chạy thử, chưa đăng thật'});return xong()}
@@ -385,7 +385,7 @@ const vai=()=>pin?'ql':'nv';
 function batMenu(){const v=document.querySelector('.ben').classList.toggle('mo-menu');$('nutMenu').setAttribute('aria-expanded',v)}
 function veTabs(){
   $('tabs').innerHTML=MUC.filter(m=>m[5].includes(vai())).map(([k,t,,,i])=>`<button class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''} onclick="doiTab('${k}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${i}"/></svg>${t}</button>`).join('');
-  const m=MUC.find(x=>x[0]===tab)||['','','Đăng nhập quản lý','Nhập mã để sắp xếp lịch và quản trị web.'];$('tieuDe').textContent=m[2];$('moTa').textContent=tab==='lich'?(pin?'Bấm vào giờ để đổi lịch hoặc đổi người đăng.':'Bấm vào giờ của bạn để tạo bài và đăng.'):tab==='tiktok'?(pin?'Mỗi ngày 1 clip. Bấm vào clip để đổi lịch hoặc đổi người làm.':'Bấm vào clip của bạn để dán link sau khi đăng.'):m[3];
+  const m=MUC.find(x=>x[0]===tab)||['','','Đăng nhập quản lý','Nhập mã để sắp xếp lịch và quản trị web.'];$('tieuDe').textContent=m[2];$('moTa').textContent=tab==='lich'?(pin?'Bấm vào giờ để đổi lịch hoặc đổi người đăng.':'Bấm vào giờ của bạn để tạo bài và đăng.'):tab==='tiktok'?(pin?'Mỗi ngày 1 clip. Bấm vào clip để đổi lịch hoặc đổi người làm.':'Đăng clip trên app TikTok xong thì bấm tick hoàn tất.'):m[3];
 }
 function veChonNV(){
   const v=pin?'ql':(nho.get('nvChon')||'');
@@ -672,7 +672,7 @@ async function chayNV(action,payload,tb){
 const GIO_TIKTOK='19:00';
 const gioTT=()=>db.gioTikTok||GIO_TIKTOK;
 const dsTT=()=>db.tiktok||[];
-const linkTikTok=u=>/^https:\/\/([\w-]+\.)*tiktok\.com\/\S+$/i.test(u||'');
+
 /* Quá giờ tính sau giờ hẹn cộng số phút cho phép trễ (mặc định 30) */
 const ttClip=c=>c.trangThai==='Đã đăng'?'xong':(Date.now()>thoiGian(c).getTime()+phutTre()*60000?'tre':'cho');
 const nhanClip=c=>`<span class="nhan s-${ttClip(c)}">${TT_NHAN[ttClip(c)]}</span>`;
@@ -697,7 +697,7 @@ function veTikTok(){
     o.push(`<div class="ngay ${cuoiTuan} ${k===n?'homnay':''} ${qua?'da-qua':''} ${an?'khong-bai':''}"><div class="so-ngay">${thuNgay(k)}</div>${dong}</div>`);
   }
   while(o.length%7)o.push('<div class="ngay ngoai"></div>');
-  const the=homnay.map(c=>`<button class="gio-the ${c.nvId===toi?'cua-toi':''}" onclick="moClip('${esc(c.id)}')"><b>${esc(c.gio)}</b><div style="min-width:0"><div class="nguoi">${avatar(c.nvId,tenNV(c.nvId))}<span>${esc(tenNV(c.nvId))}</span></div>${tenChuDe(c)?`<div class="cd">${esc(tenChuDe(c))}</div>`:''}</div>${nhanClip(c)}</button>`).join('')
+  const the=homnay.map(c=>`<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><button class="gio-the ${c.nvId===toi?'cua-toi':''}" onclick="moClip('${esc(c.id)}')"><b>${esc(c.gio)}</b><div style="min-width:0"><div class="nguoi">${avatar(c.nvId,tenNV(c.nvId))}<span>${esc(tenNV(c.nvId))}</span></div>${tenChuDe(c)?`<div class="cd">${esc(tenChuDe(c))}</div>`:''}</div>${nhanClip(c)}</button>${!pin&&c.nvId===toi&&c.trangThai!=='Đã đăng'?`<button class="nut chinh" onclick="tickNhanh('${esc(c.id)}')">✓ Tick hoàn tất</button>`:''}</div>`).join('')
     ||`<div class="gio-the"><b>${esc(gioTT())}</b><div class="nguoi"><span>Chưa phân</span></div></div>`;
   $('noiDung').innerHTML=`
   <div class="homnay-khoi"><div class="the"><h2>Clip hôm nay, ${thuNgay(n)}</h2><div class="ba-gio">${the}</div></div>
@@ -796,11 +796,20 @@ function xemClip(c){
   <p style="margin:0 0 8px">Người làm clip: <b>${esc(tenNV(c.nvId))}</b></p>
   ${c.chuDe?`<p style="margin:0 0 8px;white-space:pre-wrap">Chủ đề: ${esc(c.chuDe)}</p>`:''}
   ${linkAnToan(c.linkBai)?`<p style="margin:0 0 8px"><a href="${esc(c.linkBai)}" target="_blank" rel="noopener">Mở clip đã đăng</a></p>`:''}
-  ${sua?`${ma?'<label>Mã nhân viên<input id="mMa" type="password" autocomplete="off"></label>':''}<label>Link clip TikTok đã đăng<input id="cLink" type="url" placeholder="https://www.tiktok.com/..."></label><label>Ghi chú<input id="cGC"></label>`:''}
+  ${sua?`${ma?'<label>Mã nhân viên<input id="mMa" type="password" autocomplete="off"></label>':''}<label>Ghi chú<input id="cGC"></label>`:''}
   ${!cuaToi&&c.trangThai!=='Đã đăng'?'<p style="color:var(--mo);font-size:13px">Muốn xác nhận, hãy chọn đúng tên người làm clip.</p>':''}
-  </div><div class="hop-cuoi">${sua?'<button class="nut chinh" id="cXong">Xác nhận đã đăng</button>':''}<button class="nut" onclick="thuDong()">Đóng</button></div></div></div>`;
+  </div><div class="hop-cuoi">${sua?'<button class="nut chinh" id="cXong">✓ Tick hoàn tất</button>':''}<button class="nut" onclick="thuDong()">Đóng</button></div></div></div>`;
   formGoc=giaTriForm();
-  if(sua)$('cXong').onclick=async()=>{const lk=$('cLink').value.trim();if(!linkTikTok(lk))return toast('Dán đúng link clip TikTok');if(await chayNV('ttDone',{id:c.id,nvId:c.nvId,linkBai:lk,ghiChu:$('cGC').value.trim()},'Đã xác nhận'))dong()};
+  if(sua)$('cXong').onclick=async()=>{if(await tickClip(c,$('cGC').value.trim()))dong()};
+}
+async function tickClip(c,ghiChu){
+  if(!confirm('Bạn đã đăng clip này?'))return null;
+  return chayNV('ttDone',{id:c.id,nvId:c.nvId,ghiChu},'Đã xác nhận');
+}
+/* Tick ở ô "Clip hôm nay": máy chưa nhớ mã nhân viên thì mở cửa sổ chi tiết để nhập */
+function tickNhanh(id){
+  const c=dsTT().find(x=>x.id===id);if(!c)return;
+  nho.get('maNV')?tickClip(c,''):xemClip(c);
 }
 function suaClip(c){
   const opt=db.nhanVien.map(n=>`<option value="${esc(n.id)}" ${n.id===c.nvId?'selected':''}>${esc(n.ten)}</option>`).join('');
@@ -808,13 +817,12 @@ function suaClip(c){
   <div class="luoi2"><label>Ngày<input type="date" id="cNgay" value="${esc(c.ngay)}"></label><label>Giờ<input type="time" id="cGio" value="${esc(c.gio)}"></label><label>Người làm clip<select id="cNV">${opt}</select></label><label>Trạng thái<select id="cTT">${['Chưa đăng','Đã đăng'].map(t=>`<option ${t===c.trangThai?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <label>Chọn chủ đề đã khai báo<select id="cChon"><option value="">-- Chọn --</option>${(db.chuDe||[]).filter(x=>x.hoatDong).map(x=>{const n=nvCoDinhCua(x);return`<option value="${esc(x.id)}">${esc(x.ten)}${n?' (cố định: '+esc(n.ten)+')':''}</option>`}).join('')}</select></label>
   <label>Chủ đề<textarea id="cCD" style="min-height:76px">${esc(c.chuDe)}</textarea></label>
-  <label>Link clip<input id="cLink" type="url" value="${esc(c.linkBai)}" placeholder="https://www.tiktok.com/..."></label>
   ${linkAnToan(c.linkBai)?`<p style="margin:0 0 10px"><a href="${esc(c.linkBai)}" target="_blank" rel="noopener">Mở clip đã đăng</a></p>`:''}
   ${c.ghiChu?`<p style="margin:0;color:var(--mo);font-size:13px">Ghi chú: ${esc(c.ghiChu)}</p>`:''}
   </div><div class="hop-cuoi"><button class="nut chinh" id="cLuu">Lưu</button>${c.id?'<button class="nut do" id="cXoa">Xóa</button>':''}<button class="nut" onclick="thuDong()">Đóng</button></div></div></div>`;
   formGoc=giaTriForm();
   $('cChon').onchange=()=>{const cd=db.chuDe.find(x=>x.id===$('cChon').value);if(!cd)return;$('cCD').value=textChuDe(cd);const n=nvCoDinhCua(cd);if(n)$('cNV').value=n.id};
-  $('cLuu').onclick=async()=>{const p={id:c.id,ngay:$('cNgay').value,gio:$('cGio').value,nvId:$('cNV').value,chuDe:$('cCD').value.trim(),trangThai:$('cTT').value,linkBai:$('cLink').value.trim()};if(!p.ngay||!p.gio||!p.nvId)return toast('Thiếu ngày, giờ hoặc người làm clip');if(p.linkBai&&!linkTikTok(p.linkBai))return toast('Dán đúng link clip TikTok');if(await chay('ttSave',p,'Đã lưu'))dong()};
+  $('cLuu').onclick=async()=>{const p={id:c.id,ngay:$('cNgay').value,gio:$('cGio').value,nvId:$('cNV').value,chuDe:$('cCD').value.trim(),trangThai:$('cTT').value};if(!p.ngay||!p.gio||!p.nvId)return toast('Thiếu ngày, giờ hoặc người làm clip');if(await chay('ttSave',p,'Đã lưu'))dong()};
   if(c.id)$('cXoa').onclick=async()=>{if(confirm('Xóa clip này?')&&await chay('ttDelete',{id:c.id},'Đã xóa'))dong()};
 }
 
